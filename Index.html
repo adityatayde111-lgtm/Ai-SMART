@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart OS | Yash Yeole Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; 
+            background-color: #030712;
+            color: white; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(16, 30, 54, 0.8), rgba(3, 7, 18, 0.95));
+            z-index: -1;
+        }
+
+        .app-card { 
+            background: rgba(13, 21, 38, 0.8); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 24px;
+        }
+
+        .inner-card {
+            background: rgba(18, 28, 48, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+        }
+        
+        .tab-content { display: none; opacity: 0; }
+        .tab-content.active { display: block; opacity: 1; animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-btn {
+            background: rgba(18, 28, 48, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn.active { 
+            background: #00d294 !important; 
+            color: #000000 !important; 
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(0, 210, 148, 0.35);
+            border-color: #00d294;
+        }
+
+        .btn-action-primary {
+            background: #00d294;
+            color: #000000;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 20px rgba(0, 210, 148, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-action-primary:hover {
+            background: #00e6a3;
+            transform: translateY(-1px);
+        }
+
+        .upload-dashed-box {
+            border: 2px dashed rgba(0, 210, 148, 0.35);
+            background: rgba(11, 20, 36, 0.5);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        .upload-dashed-box:hover {
+            border-color: rgba(0, 210, 148, 0.7);
+            background: rgba(11, 20, 36, 0.8);
+        }
+
+        #bot-window { display: none; flex-direction: column; }
+        #bot-window.open { display: flex; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .market-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+        .market-item:hover {
+            background: rgba(0, 210, 148, 0.1);
+            border-color: #00d294;
+            transform: scale(1.02);
+        }
+
+        .dot { height: 8px; width: 8px; background-color: #00d294; border-radius: 50%; display: inline-block; margin-right: 5px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 1; } 70% { transform: scale(1.3); opacity: 0.4; } 100% { transform: scale(0.9); opacity: 1; } }
+
+        /* PRINT SLIP SPECIFIC STYLES */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-slip, #printable-slip * {
+                visibility: visible;
+            }
+            #printable-slip {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 2px solid #000000 !important;
+                border-radius: 0 !important;
+                padding: 24px !important;
+                box-shadow: none !important;
+            }
+            #printable-slip * {
+                color: #000000 !important;
+                border-color: #cccccc !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8" onload="initSystem()">
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="lg:col-span-4 border-gray-800 space-y-5">
+            <!-- Brand Card -->
+            <div class="app-card p-6 text-center">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <h1 class="text-3xl font-black tracking-tight text-white">AGRISMART</h1>
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 text-lg"></i>
+                </div>
+                <p class="text-[11px] text-emerald-400 uppercase tracking-widest font-bold">YASH YEOLE INTELLIGENCE</p>
+            </div>
+
+            <!-- Main Sidebar Navigation Menu -->
+            <nav class="app-card p-4 flex flex-col gap-3">
+                <button onclick="switchTab('home')" id="btn-home" class="nav-btn w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-th-large text-lg"></i> 
+                    <span data-key="nav_dash" class="text-sm">Dashboard</span>
+                </button>
+
+                <button onclick="switchTab('market')" id="btn-market" class="nav-btn w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-store text-lg"></i> 
+                    <span data-key="nav_market" class="text-sm">Market Hub</span>
+                </button>
+
+                <button onclick="switchTab('soil')" id="btn-soil" class="nav-btn w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-flask text-lg"></i> 
+                    <span data-key="nav_soil" class="text-sm">Soil Lab</span>
+                </button>
+
+                <button onclick="switchTab('pest')" id="btn-pest" class="nav-btn active w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-bug text-lg"></i> 
+                    <span data-key="nav_pest" class="text-sm">Pest Scan</span>
+                </button>
+
+                <button onclick="switchTab('url-maker')" id="btn-url-maker" class="nav-btn w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-link text-lg"></i> 
+                    <span class="text-sm">URL Link Maker</span>
+                </button>
+
+                <!-- NEW: Data Section & Print Slip Button -->
+                <button onclick="switchTab('data-records')" id="btn-data-records" class="nav-btn w-full p-4 rounded-xl text-left flex items-center gap-4 transition-all">
+                    <i class="fas fa-print text-lg"></i> 
+                    <span data-key="nav_data" class="text-sm">Data & Print Slip</span>
+                </button>
+
+                <button onclick="switchTab('alerts')" id="btn-alerts" class="nav-btn w-full p-4 rounded-xl text-left flex items-center justify-between transition-all relative">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-bell text-lg"></i> 
+                        <span data-key="nav_alerts" class="text-sm">Alerts</span>
+                    </div>
+                    <span id="alert-dot-badge" class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">3</span>
+                    <span id="alert-dot" class="absolute right-3 top-3 w-2 h-2 bg-red-500 rounded-full hidden animate-pulse"></span>
+                </button>
+            </nav>
+
+            <!-- Language Switcher Card -->
+            <div class="app-card p-4">
+                <p class="text-[10px] text-gray-400 uppercase font-bold tracking-wider mb-2 px-1">LANGUAGE / भाषा</p>
+                <div class="relative flex items-center">
+                    <i class="fas fa-globe absolute left-4 text-emerald-400"></i>
+                    <select id="langSelector" onchange="updateLanguage()" class="w-full bg-[#121c30] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white outline-none cursor-pointer appearance-none">
+                        <option value="en">English (US)</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                    </select>
+                    <i class="fas fa-chevron-down absolute right-4 text-gray-400 pointer-events-none text-xs"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN MAIN CONTENT AREA -->
+        <main class="lg:col-span-8 space-y-5">
+            <!-- Top Header Status Bar -->
+            <header class="app-card p-5 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-emerald-400 rounded-2xl flex items-center justify-center text-slate-900 font-extrabold text-base shadow-lg shadow-emerald-500/20">YY</div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xl font-bold text-white tracking-tight" data-key="welcome">Welcome, Yash Yeole</h2>
+                            <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-semibold">Pro OS</span>
+                        </div>
+                        <div class="flex items-center text-[11px] text-emerald-400 font-mono mt-0.5">
+                            <span class="dot"></span> <span id="locHeader">LIVE SATELLITE FEED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#121c30] border border-white/5 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
+                        <i class="fas fa-location-dot text-emerald-400 text-xs"></i>
+                        <select class="bg-transparent text-white outline-none text-xs cursor-pointer">
+                            <option>Kopargaon, MH</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-[#121c30] border border-white/5 rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs">
+                        <i class="fas fa-sun text-yellow-400 text-sm"></i>
+                        <div>
+                            <p class="text-white font-bold leading-none">28°C</p>
+                            <p class="text-[9px] text-gray-400 leading-tight">Humidity 62% • Clear</p>
+                        </div>
+                    </div>
+
+                    <button class="w-9 h-9 bg-[#121c30] border border-white/5 rounded-xl flex items-center justify-center text-gray-300 hover:text-white transition">
+                        <i class="fas fa-sync-alt text-xs"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="tab-master">
+                <!-- TAB 1: DASHBOARD / HOME -->
+                <section id="home" class="tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="app-card p-6 border-l-4 border-emerald-500">
+                            <h3 class="text-emerald-400 font-bold text-xs mb-2 uppercase tracking-widest" data-key="ai_title">AI Status</h3>
+                            <p class="text-lg font-semibold text-gray-200" data-key="ai_desc">Yeole AI Engine is online. Scanning sectors 1-4 for anomalies.</p>
+                        </div>
+                        <div class="app-card p-6 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-red-400">
+                                <i class="fas fa-map-marked-alt text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-bold">GPS Coordinates</p>
+                                <p id="latlong" class="font-mono text-sm text-emerald-400 mt-1">19.8940° N, 74.4820° E</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: MARKET HUB -->
+                <section id="market" class="tab-content">
+                    <div class="app-card p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                            <h2 class="text-xl font-bold text-white" data-key="market_title">Market Price Database</h2>
+                            <div class="relative w-full md:w-64">
+                                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                                <input type="text" placeholder="Search crops..." class="w-full bg-[#121c30] border border-white/10 rounded-xl py-2 pl-10 pr-4 text-xs text-white focus:ring-1 focus:ring-emerald-400 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-emerald-400 font-bold text-sm mb-3 flex items-center gap-2"><i class="fas fa-apple-alt"></i> Fruits</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="fruit-list"></div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-orange-400 font-bold text-sm mb-3 flex items-center gap-2"><i class="fas fa-carrot"></i> Vegetables</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="veg-list"></div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-yellow-400 font-bold text-sm mb-3 flex items-center gap-2"><i class="fas fa-wheat-awn"></i> Grains</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="grain-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: ALERTS -->
+                <section id="alerts" class="tab-content">
+                    <div class="app-card p-6">
+                        <h2 class="text-xl font-bold mb-4" data-key="alert_header">System Notifications</h2>
+                        <div id="alert-list" class="space-y-3">
+                            <div class="inner-card p-4 border-l-4 border-emerald-500 flex items-center gap-3">
+                                <i class="fas fa-check-circle text-emerald-400"></i>
+                                <p class="text-sm text-gray-200">All sensors calibrated. System operational.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: SOIL LAB -->
+                <section id="soil" class="tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-center">
+                        <div class="app-card p-6">
+                            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-2">Moisture</p>
+                            <p class="text-4xl font-extrabold text-emerald-400">68%</p>
+                        </div>
+                        <div class="app-card p-6 border-b-4 border-yellow-500">
+                            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-2">Nitrogen</p>
+                            <p class="text-4xl font-extrabold text-yellow-400">74%</p>
+                        </div>
+                        <div class="app-card p-6">
+                            <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-2">pH Level</p>
+                            <p class="text-4xl font-extrabold text-blue-400">6.5</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: PEST SCAN -->
+                <section id="pest" class="tab-content active">
+                    <div class="app-card p-6 md:p-8">
+                        <div class="mb-6">
+                            <div class="flex items-center gap-3 mb-1">
+                                <i class="fa-solid fa-bug text-emerald-400 text-2xl"></i>
+                                <h2 class="text-2xl font-bold text-white">Pest Scan</h2>
+                            </div>
+                            <p class="text-gray-400 text-xs">Upload or capture a leaf / crop image for AI Vision disease identification and treatment remedies</p>
+                        </div>
+
+                        <div class="upload-dashed-box p-10 text-center relative mb-6">
+                            <input type="file" id="leafInput" accept="image/*" class="hidden" onchange="handleImage(event)">
+                            <label for="leafInput" class="cursor-pointer flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 rounded-full border border-emerald-500/40 bg-emerald-500/10 flex items-center justify-center text-emerald-400 mb-4 hover:scale-105 transition-transform">
+                                    <i class="fas fa-camera text-2xl"></i>
+                                </div>
+                                <h3 class="text-white font-extrabold tracking-wide text-sm mb-1 uppercase">UPLOAD LEAF IMAGE</h3>
+                                <p class="text-gray-400 text-[11px]">PNG, JPG, WEBP or Camera Shot</p>
+                            </label>
+
+                            <img id="image-preview" src="#" style="display:none;" class="max-h-48 mx-auto mt-4 rounded-xl border border-emerald-500/30 shadow-lg">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-300 text-xs font-bold mb-2">Select Crop Type / Plant Hint:</label>
+                            <div class="relative">
+                                <select id="cropHint" class="w-full bg-[#121c30] border border-white/10 rounded-xl p-3.5 text-sm text-white outline-none cursor-pointer appearance-none">
+                                    <option value="pomegranate">Pomegranate (डाळिंब / अनार)</option>
+                                    <option value="sugarcane">Sugarcane (ऊस / गन्ना)</option>
+                                    <option value="cotton">Cotton (कापूस / कपास)</option>
+                                    <option value="wheat">Wheat (गहू / गेहूं)</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs"></i>
+                            </div>
+                        </div>
+
+                        <button id="analyzeBtn" onclick="runPestAnalysis()" class="btn-action-primary w-full py-4 rounded-xl flex items-center justify-center gap-2 text-sm tracking-wider uppercase font-extrabold">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 
+                            <span>START AI VISION ANALYSIS</span>
+                        </button>
+
+                        <div id="pest-result" class="mt-8 p-10 rounded-2xl bg-[#0b1424] border border-white/5 text-center flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-bug text-slate-600 text-4xl mb-4"></i>
+                            <h3 class="text-white font-bold text-base mb-1">No Diagnosis Generated Yet</h3>
+                            <p class="text-gray-400 text-xs max-w-sm">Upload a crop leaf picture or select a plant hint on the left to start the AI scan.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: URL LINK MAKER -->
+                <section id="url-maker" class="tab-content">
+                    <div class="app-card p-6">
+                        <h2 class="text-xl font-bold mb-4">URL Link Maker</h2>
+                        <div class="flex gap-2">
+                            <input type="text" placeholder="Paste your target URL here..." class="flex-grow bg-[#121c30] border border-white/10 rounded-xl p-3 text-xs text-white outline-none focus:border-emerald-400">
+                            <button class="btn-action-primary px-6 rounded-xl text-xs uppercase font-bold">Generate</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 7: NEW DATA RECORDS & PRINT SLIP SECTION -->
+                <section id="data-records" class="tab-content">
+                    <div class="app-card p-6 md:p-8">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                                    <i class="fas fa-file-invoice text-emerald-400"></i>
+                                    <span>Data Records & Telemetry</span>
+                                </h2>
+                                <p class="text-gray-400 text-xs mt-1">Review live system telemetry, soil metrics, and print your diagnostic report slip.</p>
+                            </div>
+                            <button onclick="window.print()" class="btn-action-primary px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2">
+                                <i class="fas fa-print"></i> 
+                                <span>PRINT SLIP</span>
+                            </button>
+                        </div>
+
+                        <!-- PRINTABLE SLIP CARD CONTAINER -->
+                        <div id="printable-slip" class="bg-[#0b1424] border border-emerald-500/30 rounded-2xl p-6 sm:p-8 space-y-6">
+                            <!-- Slip Header -->
+                            <div class="flex justify-between items-start border-b border-white/10 pb-4">
+                                <div>
+                                    <h1 class="text-xl font-black text-white tracking-wider">AGRISMART OS</h1>
+                                    <p class="text-emerald-400 text-[10px] uppercase font-bold">YASH YEOLE INTELLIGENCE • FARM REPORT</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400 font-mono" id="slip-date">DATE: --/--/----</p>
+                                    <p class="text-xs text-emerald-400 font-mono font-bold">SLIP ID: #AGRI-8940</p>
+                                </div>
+                            </div>
+
+                            <!-- Farmer Details -->
+                            <div class="grid grid-cols-2 gap-4 text-xs">
+                                <div>
+                                    <p class="text-gray-400 uppercase font-semibold text-[10px]">Farmer Name</p>
+                                    <p class="text-white font-bold text-sm">Yash Yeole</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 uppercase font-semibold text-[10px]">Location Sector</p>
+                                    <p class="text-white font-bold text-sm">Kopargaon, MH (India)</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 uppercase font-semibold text-[10px]">GPS Coordinates</p>
+                                    <p class="text-emerald-400 font-mono text-xs" id="slip-latlong">19.8940° N, 74.4820° E</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 uppercase font-semibold text-[10px]">Current Weather</p>
+                                    <p class="text-white font-bold text-xs">28°C • Humidity 62%</p>
+                                </div>
+                            </div>
+
+                            <!-- Telemetry Table -->
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Recorded Farm Telemetry</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-white/10 text-gray-400">
+                                                <th class="py-2">PARAMETER</th>
+                                                <th class="py-2">CURRENT VALUE</th>
+                                                <th class="py-2">STATUS</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-white/5 text-gray-200">
+                                            <tr>
+                                                <td class="py-2.5">Soil Moisture</td>
+                                                <td class="py-2.5 font-mono text-emerald-400 font-bold">68%</td>
+                                                <td class="py-2.5"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-[10px]">Optimal</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2.5">Soil Nitrogen</td>
+                                                <td class="py-2.5 font-mono text-yellow-400 font-bold">74%</td>
+                                                <td class="py-2.5"><span class="bg-yellow-500/10 text-yellow-400 px-2 py-0.5 rounded text-[10px]">Good</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2.5">Soil pH Level</td>
+                                                <td class="py-2.5 font-mono text-blue-400 font-bold">6.5</td>
+                                                <td class="py-2.5"><span class="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-[10px]">Balanced</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2.5">AI Vision Diagnostic</td>
+                                                <td class="py-2.5 font-mono text-gray-200" id="slip-crop-hint">Pomegranate</td>
+                                                <td class="py-2.5"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-[10px]" id="slip-diagnosis-status">Scan Ready</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Slip Footer -->
+                            <div class="border-t border-white/10 pt-4 flex justify-between items-center text-[10px] text-gray-400">
+                                <p>Report generated via AgriSmart OS Engine v2.4</p>
+                                <p class="font-mono">Verified by Yash Yeole Intelligence</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- FLOATING CHATBOT WIDGET -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <div id="bot-window" class="app-card w-80 h-[450px] mb-4 shadow-2xl overflow-hidden border border-emerald-500/30">
+            <div class="bg-emerald-400 p-4 text-black font-extrabold text-xs flex justify-between items-center">
+                <span class="tracking-wider">YEOLEBOT AI</span>
+                <button onclick="toggleBot()" class="text-black hover:opacity-75"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-body" class="flex-grow p-4 overflow-y-auto text-[11px] space-y-3">
+                <div class="bg-white/10 p-3 rounded-xl rounded-tl-none text-gray-200">Hello Yash! Ask me about market prices or soil health.</div>
+            </div>
+            <div class="p-3 bg-[#070b14] border-t border-white/5 flex gap-2">
+                <input id="chatInput" type="text" placeholder="Type message..." class="bg-transparent border-0 text-xs flex-grow text-white outline-none" onkeypress="if(event.key==='Enter')sendMsg()">
+                <button onclick="sendMsg()" class="text-emerald-400 px-2"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <button onclick="toggleBot()" class="w-14 h-14 bg-emerald-400 hover:bg-emerald-300 rounded-full flex items-center justify-center text-slate-950 shadow-xl shadow-emerald-500/30 transition-all hover:scale-110">
+            <i class="fas fa-robot text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- PRESERVED FUNCTIONALITY & EXTENDED SCRIPT -->
+    <script>
+        const dictionary = {
+            en: { nav_dash: "Dashboard", nav_alerts: "Alerts", nav_soil: "Soil Lab", nav_pest: "Pest Scan", nav_market: "Market Hub", nav_data: "Data & Print Slip", welcome: "Welcome, Yash Yeole", ai_title: "AI Status", ai_desc: "Yeole AI Engine is online. Scanning sectors 1-4 for anomalies.", market_title: "Market Price Database", alert_header: "System Notifications" },
+            hi: { nav_dash: "डैशबोर्ड", nav_alerts: "अलर्ट", nav_soil: "मिट्टी लैब", nav_pest: "कीट स्कैन", nav_market: "बाज़ार", nav_data: "डेटा और प्रिंट स्लिप", welcome: "स्वागत है, यश येवले", ai_title: "एआई स्थिति", ai_desc: "यश, एआई इंजन सक्रिय है। सभी सेक्टर सुरक्षित हैं।", market_title: "बाज़ार मूल्य डेटाबेस", alert_header: "सूचनाएं" },
+            mr: { nav_dash: "डॅशबोर्ड", nav_alerts: "सूचना", nav_soil: "माती परीक्षण", nav_pest: "कीड स्कॅन", nav_market: "बाजारपेठ", nav_data: "डेटा आणि प्रिंट स्लिप", welcome: "स्वागत आहे, यश येवले", ai_title: "AI स्थिती", ai_desc: "यश, AI इंजिन सक्रिय आहे. सर्व विभाग सुरक्षित आहेत.", market_title: "बाजार भाव डेटाबेस", alert_header: "थेट सूचना" }
+        };
+
+        const foodData = {
+            fruits: ["Apple", "Banana", "Orange", "Grape", "Strawberry", "Mango", "Pineapple", "Watermelon", "Peach", "Pear", "Blueberry", "Raspberry", "Lemon", "Lime", "Grapefruit"],
+            veggies: ["Carrot", "Potato", "Beetroot", "Sweet Potato", "Radish", "Turnip", "Spinach", "Lettuce", "Cabbage", "Broccoli", "Kale", "Brussels Sprouts", "Tomato", "Cucumber", "Eggplant", "Bell Pepper", "Zucchini", "Pumpkin"],
+            grains: ["Wheat", "Rice", "Oats", "Quinoa", "Barley", "Millet", "Corn", "Rye", "Sorghum", "Buckwheat"]
+        };
+
+        const bgImages = [
+            'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1920&q=80',
+            'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80',
+            'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1920&q=80',
+            'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1920&q=80'
+        ];
+        let bgIdx = 0;
+
+        function initSystem() {
+            // Populate Date on Slip
+            const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            const dateEl = document.getElementById('slip-date');
+            if(dateEl) dateEl.innerText = "DATE: " + today;
+
+            // Populate Market Hub
+            const populate = (id, list, color) => {
+                const el = document.getElementById(id);
+                if(!el) return;
+                el.innerHTML = '';
+                list.forEach(item => {
+                    const price = Math.floor(Math.random() * (3000 - 500) + 500);
+                    el.innerHTML += `
+                        <div class="market-item p-3 rounded-xl flex justify-between items-center">
+                            <span class="text-xs font-bold text-gray-200">${item}</span>
+                            <span class="${color} font-mono text-[11px] font-bold">₹${price}</span>
+                        </div>`;
+                });
+            };
+            populate('fruit-list', foodData.fruits, 'text-emerald-400');
+            populate('veg-list', foodData.veggies, 'text-orange-400');
+            populate('grain-list', foodData.grains, 'text-yellow-400');
+
+            // BG Rotation
+            setInterval(() => {
+                bgIdx = (bgIdx + 1) % bgImages.length;
+                document.body.style.backgroundImage = `url('${bgImages[bgIdx]}')`;
+            }, 5000);
+
+            // Geo
+            if(navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(p => {
+                    const coords = p.coords.latitude.toFixed(4) + "° N, " + p.coords.longitude.toFixed(4) + "° E";
+                    const latlongEl = document.getElementById('latlong');
+                    const slipLatlongEl = document.getElementById('slip-latlong');
+                    if(latlongEl) latlongEl.innerText = coords;
+                    if(slipLatlongEl) slipLatlongEl.innerText = coords;
+                });
+            }
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            const selectedTab = document.getElementById(id);
+            const selectedBtn = document.getElementById('btn-' + id);
+            
+            if(selectedTab) selectedTab.classList.add('active');
+            if(selectedBtn) selectedBtn.classList.add('active');
+        }
+
+        function updateLanguage() {
+            const lang = document.getElementById('langSelector').value;
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if(dictionary[lang] && dictionary[lang][key]) {
+                    el.innerText = dictionary[lang][key];
+                }
+            });
+        }
+
+        function toggleBot() { 
+            const win = document.getElementById('bot-window');
+            win.classList.toggle('open');
+            win.style.display = win.classList.contains('open') ? 'flex' : 'none';
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('chatInput');
+            const body = document.getElementById('chat-body');
+            if(!input.value) return;
+            body.innerHTML += `<div class="text-right"><span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 p-2 rounded-xl inline-block">Yash: ${input.value}</span></div>`;
+            const q = input.value.toLowerCase();
+            input.value = "";
+            setTimeout(() => {
+                let a = "Checking our food database for info on " + q + "...";
+                if(q.includes("price") || q.includes("market")) a = "Market prices are currently stable in Kopargaon. Grains are seeing a 2% rise.";
+                body.innerHTML += `<div class="bg-white/10 p-2 rounded-xl border border-white/5 text-gray-200">Bot: ${a}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+
+        function handleImage(e) {
+            const preview = document.getElementById('image-preview');
+            if (e.target.files && e.target.files[0]) {
+                preview.src = URL.createObjectURL(e.target.files[0]);
+                preview.style.display = 'block';
+            }
+        }
+
+        function runPestAnalysis() {
+            const res = document.getElementById('pest-result');
+            const btn = document.getElementById('analyzeBtn');
+            const cropHintSelect = document.getElementById('cropHint');
+            const selectedCropText = cropHintSelect.options[cropHintSelect.selectedIndex].text;
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>YEOLE AI SCANNING...</span>`;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                res.className = `mt-8 p-6 rounded-2xl bg-[#0b1424] border-l-8 border-emerald-400 text-left`;
+                res.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <i class="fas fa-circle-check text-emerald-400 text-xl"></i>
+                        <h4 class='font-bold text-lg text-white'>Healthy Sample Detected</h4>
+                    </div>
+                    <p class='text-xs text-gray-300 leading-relaxed'>No critical anomalies detected in this crop specimen (${selectedCropText}). Regular monitoring advised.</p>
+                `;
+                
+                // Update slip data live
+                const slipCropHint = document.getElementById('slip-crop-hint');
+                const slipDiagnosisStatus = document.getElementById('slip-diagnosis-status');
+                if(slipCropHint) slipCropHint.innerText = selectedCropText;
+                if(slipDiagnosisStatus) slipDiagnosisStatus.innerText = "Healthy Sample";
+
+                const alertDot = document.getElementById('alert-dot');
+                if(alertDot) alertDot.classList.remove('hidden');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
